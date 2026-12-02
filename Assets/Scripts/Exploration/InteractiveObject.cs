@@ -184,8 +184,40 @@ public class InteractiveObject : MonoBehaviour
             return;
         }
 
+        DropItem();
         Debug.Log($"[InteractiveObject] Клик по '{name}' -> узел '{yarnNode}'");
         runner.StartDialogue(yarnNode);
+    }
+
+    /// По клику на сердечко выпадает следующий ещё не найденный предмет этой зоны.
+    private void DropItem()
+    {
+        string id = NextItemId();
+        if (string.IsNullOrEmpty(id)) return;
+        if (Inventory.Instance == null || !Inventory.Instance.TryAdd(id)) return;
+
+        var origin = heart != null ? heart.transform.position : transform.position;
+        ItemDrop.Play(origin, id);
+    }
+
+    private string NextItemId()
+    {
+        string[] ids;
+        switch (name)
+        {
+            case "Zone_Wall": ids = new[] { "bunny_box", "mourning_bow" }; break;
+            case "Zone_Door": ids = new[] { "heart_key", "music_player" }; break;
+            case "Zone_Lamp": ids = new[] { "glow_phial" }; break;
+            case "Zone_DarkHall": ids = new[] { "id_badge", "warning_vial" }; break;
+            case "Zone_Continue": ids = new[] { "butterfly_diary" }; break;
+            default: return null;
+        }
+
+        var inv = Inventory.Instance;
+        if (inv == null) return null;
+        foreach (var id in ids)
+            if (!inv.Has(id)) return id;
+        return null;
     }
 
     private void OnDrawGizmos()

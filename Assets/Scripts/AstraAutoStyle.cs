@@ -41,6 +41,27 @@ public static class AstraAutoStyle
             if (PlayerStats.Instance == null && Object.FindFirstObjectByType<PlayerStats>(inc) == null)
                 new GameObject("PlayerStats").AddComponent<PlayerStats>();
 
+            // День 17: инвентарь на 8 ячеек. Если меню настройки уже положило объекты на сцену — не дублируем.
+            if (Inventory.Instance == null && Object.FindFirstObjectByType<Inventory>(inc) == null)
+                new GameObject("Inventory").AddComponent<Inventory>();
+
+            if (Object.FindFirstObjectByType<InventoryPanel>(inc) == null)
+            {
+                var canvas = Object.FindFirstObjectByType<CustomTypewriter>(inc)?.GetComponentInParent<Canvas>(true);
+                if (canvas != null)
+                {
+                    var prefab = Resources.Load<GameObject>("InventoryPanel");
+                    if (prefab != null)
+                        Object.Instantiate(prefab, canvas.rootCanvas.transform, false);
+                    else
+                    {
+                        var go = new GameObject("InventoryPanel", typeof(RectTransform));
+                        go.transform.SetParent(canvas.rootCanvas.transform, false);
+                        go.AddComponent<InventoryPanel>();
+                    }
+                }
+            }
+
             foreach (var runner in runners)
                 UIStyleKit.GetOrAdd<SanityYarnBridge>(runner.gameObject);
 

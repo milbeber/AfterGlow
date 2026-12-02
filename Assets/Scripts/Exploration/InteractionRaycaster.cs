@@ -29,6 +29,7 @@ public class InteractionRaycaster : MonoBehaviour
     private bool CanExplore()
     {
         if (dialogueExtensions != null && dialogueExtensions.IsBacklogOpen) return false;
+        if (InventoryPanel.IsOpen) return false;
         if (dialogueRunner != null && dialogueRunner.IsDialogueRunning) return false;
         if (GameManager.Instance == null) return true; // сцена запущена отдельно (тест в редакторе)
         return GameManager.Instance.CurrentState == GameState.EXPLORATION;
