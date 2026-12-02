@@ -223,7 +223,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1057993209735493775}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 0
@@ -519,7 +519,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2115684409194699980}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 2
@@ -685,7 +685,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3661004047078916582}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 3
@@ -851,7 +851,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4255166576497778401}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 1
@@ -1092,7 +1092,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5126553287171737418}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 5
@@ -1183,7 +1183,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5214221038298977130}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 4
@@ -1685,7 +1685,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7416543189846602093}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 7
@@ -1776,7 +1776,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7906549210096197018}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fed64a8ecbc90c346874d8ef7889b545, type: 3}
+  m_Script: {fileID: 11500000, guid: 9429b7fa1cfb43d41bbaad0b300cc7b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
   Index: 6

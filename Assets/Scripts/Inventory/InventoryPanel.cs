@@ -27,7 +27,7 @@ public class InventoryPanel : MonoBehaviour
 
     private const float FrameScale = 1.24f;
     private const float HitSize = 116f;
-    private const float IconSize = 62f;
+    private const float IconSize = 87f;
 
     [SerializeField] private CanvasGroup group;
     [SerializeField] private InventorySlot[] slots = new InventorySlot[ItemCatalog.SlotCount];
@@ -37,15 +37,26 @@ public class InventoryPanel : MonoBehaviour
     private InputAction toggleAction;
     private InputAction closeAction;
     private int hovered = -1;
+    private TextMeshProUGUI itemName;
+    private CanvasGroup itemNameGroup;
+    private bool showItemName;
 
     private void Awake()
     {
+        // Ячейки не должны строить второе окно. Рамку создаёт только корень панели.
+        if (name != "InventoryPanel")
+        {
+            Destroy(this);
+            return;
+        }
+
         if (transform.Find("Frame") == null)
             Build(Resources.Load<ItemCatalog>(ItemCatalog.ResourcePath));
 
         if (group == null) group = GetComponent<CanvasGroup>();
         HideImmediate();
         Wire();
+        PrepareChrome();
 
         toggleAction = new InputAction("InventoryToggle", InputActionType.Button, "<Keyboard>/i");
         toggleAction.performed += OnToggle;
@@ -89,10 +100,18 @@ public class InventoryPanel : MonoBehaviour
         if (!Mathf.Approximately(group.alpha, target))
             group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime * 8f);
 
+        float dt = Time.unscaledDeltaTime;
         if (slots != null)
         {
             for (int i = 0; i < slots.Length; i++)
-                if (slots[i] != null) slots[i].TickFlash(Time.unscaledDeltaTime);
+                if (slots[i] != null) slots[i].Tick(dt);
+        }
+
+        if (itemNameGroup != null)
+        {
+            float nameTarget = showItemName ? 1f : 0f;
+            if (!Mathf.Approximately(itemNameGroup.alpha, nameTarget))
+                itemNameGroup.alpha = Mathf.MoveTowards(itemNameGroup.alpha, nameTarget, dt * 6f);
         }
 
         if (!IsOpen && group.alpha <= 0.01f)
@@ -139,7 +158,7 @@ public class InventoryPanel : MonoBehaviour
 
         var dimmer = UIStyleKit.Child(root, "Dimmer");
         UIStyleKit.Stretch(dimmer);
-        var dimmerImage = UIStyleKit.AddImage(dimmer, UIStyleKit.Rounded(8), new Color(0f, 0f, 0f, 0.62f), Image.Type.Sliced);
+        var dimmerImage = UIStyleKit.AddImage(dimmer, UIStyleKit.Rounded(8), new Color(0f, 0f, 0f, 0f), Image.Type.Sliced);
         dimmerImage.raycastTarget = true;
         dimmerButton = dimmer.gameObject.AddComponent<Button>();
         dimmerButton.targetGraphic = dimmerImage;
@@ -226,8 +245,114 @@ public class InventoryPanel : MonoBehaviour
                 var icon = slot.transform.Find("Icon");
                 if (icon != null) slot.Icon = icon.GetComponent<Image>();
             }
+            slot.FitIcon(0.74f);
             slot.Hovered = OnHover;
         }
+    }
+
+    /// Уже собранная плашка: без затемнения экрана, с подписью снизу и свечением крестика.
+    private void PrepareChrome()
+    {
+        var dimmer = transform.Find("Dimmer")?.GetComponent<Image>();
+        if (dimmer != null)
+        {
+            var color = dimmer.color;
+            color.a = 0f;
+            dimmer.color = color;
+        }
+
+        if (caption != null)
+        {
+            caption.text = "Инвентарь";
+            caption.raycastTarget = false;
+        }
+
+        var frame = transform.Find("Frame") as RectTransform;
+        if (frame == null) return;
+        FitFrame(frame);
+
+        var nameRt = frame.Find("ItemName") as RectTransform;
+        if (nameRt == null)
+        {
+            nameRt = UIStyleKit.Child(frame, "ItemName");
+            nameRt.anchorMin = nameRt.anchorMax = new Vector2(0.5f, 0f);
+            nameRt.pivot = new Vector2(0.5f, 0.5f);
+            nameRt.anchoredPosition = new Vector2(0f, 148f);
+            nameRt.sizeDelta = new Vector2(520f, 36f);
+
+            itemName = UIStyleKit.MakeText(nameRt, "Label", "", null, 22f, Color.white, TextAlignmentOptions.Center);
+            UIStyleKit.Stretch(itemName.rectTransform);
+            itemName.fontSize = 22f;
+            itemName.raycastTarget = false;
+            ApplyNameGlow(itemName);
+        }
+        else if (itemName == null)
+        {
+            itemName = nameRt.GetComponentInChildren<TextMeshProUGUI>(true);
+        }
+
+        itemNameGroup = nameRt.GetComponent<CanvasGroup>();
+        if (itemNameGroup == null) itemNameGroup = nameRt.gameObject.AddComponent<CanvasGroup>();
+        itemNameGroup.alpha = 0f;
+        itemNameGroup.blocksRaycasts = false;
+        itemNameGroup.interactable = false;
+        foreach (var image in nameRt.GetComponents<Image>())
+            image.enabled = false;
+
+        var close = frame.Find("Close");
+        if (close != null && close.GetComponent<InventoryCloseButton>() == null)
+            close.gameObject.AddComponent<InventoryCloseButton>();
+    }
+
+    /// Высота рамки равна ширине по пропорции картинки, спрайт рисуется один раз.
+    private static void FitFrame(RectTransform frame)
+    {
+        var image = frame.GetComponent<Image>();
+        if ((image == null || image.sprite == null) && frame.Find("Plate") != null)
+            image = frame.Find("Plate").GetComponent<Image>();
+        if (image == null || image.sprite == null) return;
+
+        var sprite = image.sprite;
+        if (sprite.texture != null)
+            sprite.texture.wrapMode = TextureWrapMode.Clamp;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = false;
+
+        float aspect = sprite.rect.width / Mathf.Max(1f, sprite.rect.height);
+        var size = frame.sizeDelta;
+        size.y = size.x / aspect;
+        frame.sizeDelta = size;
+
+        if (image.transform == frame)
+        {
+            var plate = UIStyleKit.Child(frame, "Plate");
+            UIStyleKit.Stretch(plate);
+            var plateImage = plate.gameObject.AddComponent<Image>();
+            plateImage.sprite = sprite;
+            plateImage.type = Image.Type.Simple;
+            plateImage.preserveAspect = false;
+            plateImage.raycastTarget = true;
+            plateImage.color = Color.white;
+            image.sprite = null;
+            image.raycastTarget = false;
+            image.enabled = false;
+        }
+
+        var glow = frame.Find("CloseGlow");
+        var plateRt = frame.Find("Plate");
+        int order = 0;
+        if (glow != null) glow.SetSiblingIndex(order++);
+        if (plateRt != null) plateRt.SetSiblingIndex(order);
+    }
+
+    private static void ApplyNameGlow(TextMeshProUGUI text)
+    {
+        if (text.fontSharedMaterial == null) return;
+        var mat = new Material(text.fontSharedMaterial);
+        mat.SetFloat("_OutlineWidth", 0.18f);
+        mat.SetColor("_OutlineColor", new Color(1f, 0.48f, 0.74f, 1f));
+        mat.SetFloat("_FaceDilate", 0.08f);
+        text.fontMaterial = mat;
     }
 
     private static void Hook(Button button)
@@ -277,17 +402,15 @@ public class InventoryPanel : MonoBehaviour
 
     private void RefreshCaption()
     {
-        if (caption == null) return;
+        if (caption != null) caption.text = "Инвентарь";
+
         Item item = null;
         if (hovered >= 0 && Inventory.Instance != null)
             item = Inventory.Instance.Get(hovered);
 
-        if (item != null)
-            caption.text = item.displayName;
-        else if (hovered >= 0)
-            caption.text = "Пустая ячейка";
-        else
-            caption.text = "Инвентарь";
+        showItemName = item != null;
+        if (showItemName && itemName != null)
+            itemName.text = item.displayName;
     }
 
     private void HideImmediate()
@@ -316,41 +439,4 @@ public class InventoryPanel : MonoBehaviour
     {
         return new Vector2(topLeft.x - frameSize.x * 0.5f, frameSize.y * 0.5f - topLeft.y);
     }
-}
-
-/// Одна ячейка: ловит наведение и показывает иконку предмета.
-public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-{
-    public int Index;
-    public Image Icon;
-    public System.Action<int, bool> Hovered;
-
-    private static readonly Color FoundPink = new Color(1f, 0.45f, 0.74f, 1f);
-    private Item current;
-    private float flash;
-
-    public void SetItem(Item item)
-    {
-        current = item;
-        if (Icon == null) return;
-        Icon.sprite = item != null ? item.icon : null;
-        Icon.enabled = Icon.sprite != null;
-        if (flash <= 0f) Icon.color = Color.white;
-    }
-
-    public void FlashFound()
-    {
-        flash = 1f;
-        if (Icon != null) Icon.color = FoundPink;
-    }
-
-    public void TickFlash(float dt)
-    {
-        if (flash <= 0f || Icon == null) return;
-        flash = Mathf.MoveTowards(flash, 0f, dt * 0.85f);
-        Icon.color = Color.Lerp(Color.white, FoundPink, flash);
-    }
-
-    public void OnPointerEnter(PointerEventData eventData) => Hovered?.Invoke(Index, true);
-    public void OnPointerExit(PointerEventData eventData) => Hovered?.Invoke(Index, false);
 }
