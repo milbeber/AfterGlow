@@ -63,7 +63,11 @@ public static class AstraAutoStyle
             }
 
             foreach (var runner in runners)
+            {
                 UIStyleKit.GetOrAdd<SanityYarnBridge>(runner.gameObject);
+                UIStyleKit.GetOrAdd<InventoryYarnBridge>(runner.gameObject);
+                UIStyleKit.GetOrAdd<SaveSystem>(runner.gameObject);
+            }
 
             // День 15: выборы с таймером и менеджер хоррор-эффектов
             if (Object.FindFirstObjectByType<TimedChoice>(inc) == null)

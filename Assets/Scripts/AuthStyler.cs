@@ -26,10 +26,8 @@ public class AuthStyler : MonoBehaviour
     {
         if (backgroundArt == null) backgroundArt = UIStyleKit.DefaultBackground();
         // шрифт по умолчанию — тот, что уже стоит в префабе
-        var anyText = GetComponentInChildren<TextMeshProUGUI>(true);
-        TMP_FontAsset baseFont = anyText != null ? anyText.font : TMP_Settings.defaultFontAsset;
-        hFont = headingFont != null ? headingFont : baseFont;
-        bFont = bodyFont != null ? bodyFont : baseFont;
+        hFont = UIStyleKit.PickHeading(headingFont);
+        bFont = UIStyleKit.PickFont(bodyFont);
 
         // Фон: арт + виньетка + сканлайны, строго позади окон
         var bg = Find<Image>("Background");
@@ -114,19 +112,19 @@ public class AuthStyler : MonoBehaviour
 
     private void Header(TextMeshProUGUI t, Transform win, string text, float top)
     {
-        if (t == null) t = UIStyleKit.MakeText(win, "Title", text, hFont, 36, UIStyleKit.Ink, TextAlignmentOptions.Center);
+        if (t == null) t = UIStyleKit.MakeText(win, "Title", text, hFont, 42, UIStyleKit.Ink, TextAlignmentOptions.Center);
         t.font = hFont;
         t.text = text;
-        t.fontSize = 36;
-        t.fontStyle = FontStyles.Bold;
-        t.characterSpacing = 1f;
+        t.fontSize = 42;
+        t.fontStyle = FontStyles.Normal;
+        t.characterSpacing = 2f;
         t.color = UIStyleKit.Ink;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.raycastTarget = false;
         UIStyleKit.Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, top - 74f), new Vector2(740f, 56f));
-        UIStyleKit.FitWidth(t, 720f, 36f, 18f);
+        UIStyleKit.FitWidth(t, 720f, 42f, 22f);
 
         UIStyleKit.Divider(win, new Vector2(0f, top - 116f), 740f);
     }
@@ -142,10 +140,10 @@ public class AuthStyler : MonoBehaviour
         UIStyleKit.Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(fieldX, y - 26f), new Vector2(fieldW, fieldH));
 
         // подпись
-        var cap = UIStyleKit.MakeText(win, name + "_Label", label, bFont, 26, UIStyleKit.InkSoft, TextAlignmentOptions.Left);
+        var cap = UIStyleKit.MakeText(win, name + "_Label", label, bFont, 30, UIStyleKit.InkSoft, TextAlignmentOptions.Left);
         UIStyleKit.Place(cap.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f),
             new Vector2(fieldX - fieldW / 2f + 30f, y + 36f), new Vector2(fieldW, 36f));
-        UIStyleKit.FitWidth(cap, fieldW - 40f, 26f);
+        UIStyleKit.FitWidth(cap, fieldW - 40f, 30f);
 
         // иконка со свечением
         var glow = UIStyleKit.Child(win, name + "_IconGlow");
@@ -204,7 +202,7 @@ public class AuthStyler : MonoBehaviour
         if (input.textComponent is TextMeshProUGUI txt)
         {
             txt.font = bFont;
-            txt.fontSize = 25;
+            txt.fontSize = 30;
             txt.color = UIStyleKit.Ink;
             txt.alignment = TextAlignmentOptions.MidlineLeft;
         }
@@ -214,12 +212,12 @@ public class AuthStyler : MonoBehaviour
         {
             ph.font = bFont;
             ph.text = placeholder;
-            ph.fontSize = 25;
+            ph.fontSize = 30;
             ph.fontStyle = FontStyles.Italic;
             ph.color = UIStyleKit.Placeholder;
             ph.alignment = TextAlignmentOptions.MidlineLeft;
             ph.textWrappingMode = TextWrappingModes.NoWrap;
-            UIStyleKit.FitWidth(ph, fieldW - 2f * (UIStyleKit.LaceInset / lace) - 50f, 25f, 16f);
+            UIStyleKit.FitWidth(ph, fieldW - 2f * (UIStyleKit.LaceInset / lace) - 50f, 30f, 18f);
         }
     }
 
@@ -228,7 +226,7 @@ public class AuthStyler : MonoBehaviour
         var t = Find<TextMeshProUGUI>(win, name);
         if (t == null) return null;
         t.font = bFont;
-        t.fontSize = 22;
+        t.fontSize = 26;
         t.fontStyle = FontStyles.Bold;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.Normal;
@@ -273,14 +271,14 @@ public class AuthStyler : MonoBehaviour
         {
             label.font = bFont;
             label.text = text;
-            label.fontSize = 28;
+            label.fontSize = 34;
             label.color = Color.white;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.raycastTarget = false;
             UIStyleKit.Stretch(label.rectTransform);
             label.transform.SetAsLastSibling();
-            UIStyleKit.FitWidth(label, size.x - 2f * (UIStyleKit.LaceInset / lace) - 40f, 28f);
+            UIStyleKit.FitWidth(label, size.x - 2f * (UIStyleKit.LaceInset / lace) - 40f, 34f);
 
             var mat = label.fontMaterial;
             mat.EnableKeyword("UNDERLAY_ON");
@@ -307,14 +305,14 @@ public class AuthStyler : MonoBehaviour
         if (label == null) return;
         label.font = bFont;
         label.text = text;
-        label.fontSize = 23;
+        label.fontSize = 26;
         label.fontStyle = FontStyles.Underline;
         label.color = Color.white;
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.raycastTarget = false;
         UIStyleKit.Stretch(label.rectTransform);
-        UIStyleKit.FitWidth(label, 540f, 23f);
+        UIStyleKit.FitWidth(label, 540f, 26f);
 
         btn.targetGraphic = label;
         var cb = btn.colors;
@@ -361,22 +359,22 @@ public class AuthStyler : MonoBehaviour
         UIStyleKit.Stretch(rimRt);
         var rim = UIStyleKit.AddImage(rimRt, UIStyleKit.Rounded(6, 3, 0f), UIStyleKit.BloodBright, Image.Type.Sliced);
 
-        var main = UIStyleKit.MakeText(rt, "Main", "НЕ ВХОДИ", hFont, 40, Color.white, TextAlignmentOptions.Center);
+        var main = UIStyleKit.MakeText(rt, "Main", "НЕ ВХОДИ", hFont, 46, Color.white, TextAlignmentOptions.Center);
         UIStyleKit.Place(main.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), new Vector2(size.x - 20f, 50f));
-        main.fontStyle = FontStyles.Bold;
+        main.fontStyle = FontStyles.Normal;
         main.characterSpacing = 3f;
-        UIStyleKit.FitWidth(main, size.x - 50f, 40f);
+        UIStyleKit.FitWidth(main, size.x - 50f, 46f);
 
-        var cap = UIStyleKit.MakeText(rt, "Caption", "ОШИБКА // СБОЙ", hFont, 14, UIStyleKit.BloodBright, TextAlignmentOptions.Center);
+        var cap = UIStyleKit.MakeText(rt, "Caption", "ОШИБКА // СБОЙ", hFont, 18, UIStyleKit.BloodBright, TextAlignmentOptions.Center);
         UIStyleKit.Place(cap.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -8f), new Vector2(size.x - 20f, 18f));
         cap.fontStyle = FontStyles.Bold;
         cap.characterSpacing = 6f;
-        UIStyleKit.FitWidth(cap, size.x - 50f, 14f, 9f);
+        UIStyleKit.FitWidth(cap, size.x - 50f, 18f, 12f);
 
-        var sub = UIStyleKit.MakeText(rt, "Sub", "ОСТАВАЙСЯ СО МНОЙ", hFont, 26, Color.white, TextAlignmentOptions.Center);
+        var sub = UIStyleKit.MakeText(rt, "Sub", "ОСТАВАЙСЯ СО МНОЙ", hFont, 32, Color.white, TextAlignmentOptions.Center);
         UIStyleKit.Place(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -32f), new Vector2(size.x - 20f, 34f));
-        sub.fontStyle = FontStyles.Bold;
-        UIStyleKit.FitWidth(sub, size.x - 50f, 26f);
+        sub.fontStyle = FontStyles.Normal;
+        UIStyleKit.FitWidth(sub, size.x - 50f, 32f);
 
         var glitch = main.gameObject.AddComponent<GlitchText>();
         glitch.target = main;

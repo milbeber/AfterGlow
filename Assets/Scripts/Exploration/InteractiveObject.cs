@@ -7,7 +7,7 @@ using Yarn.Unity;
 /// Повесьте на пустой GameObject вместе с Collider2D (Box/Polygon),
 /// расположенный поверх нужного места на ИИ-фоне.
 /// По клику запускает Yarn-узел с текстовым комментарием.
-/// На зоне только сердечко. При наведении от него расходится розовый свет и тает к краям.
+/// На зоне только сердечко. Розовый свет вокруг него бьётся всё время, как сердце.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 [DefaultExecutionOrder(50)]
@@ -24,18 +24,22 @@ public class InteractiveObject : MonoBehaviour
     [Header("Отладка")]
     [SerializeField] private bool drawGizmo = false;
 
+    private static readonly Color GlowPink = new Color(0.85f, 0.54f, 0.64f, 1f);
+    private static Sprite optionHeart;
+
     private SpriteRenderer halo;
     private SpriteRenderer heart;
     private bool hovered;
     private float hoverBlend;
     private float presence;
-    private float phase;
+    private float beatPhase;
+    private float shownBeat;
 
     public string YarnNode => yarnNode;
 
     private void Awake()
     {
-        phase = (name.GetHashCode() & 1023) / 1023f * Mathf.PI * 2f;
+        beatPhase = (name.GetHashCode() & 1023) / 1023f;
         EnsureVisuals();
     }
 
@@ -55,29 +59,37 @@ public class InteractiveObject : MonoBehaviour
         presence = Mathf.MoveTowards(presence, show ? 1f : 0f, dt * 3.2f);
         hoverBlend = Mathf.MoveTowards(hoverBlend, hovered ? 1f : 0f, dt * 4.5f);
 
-        // Пока курсор на зоне, волна гоняет свет: он растёт и одновременно тает.
-        float wave = Mathf.Sin(Time.unscaledTime * 1.6f + phase) * 0.5f + 0.5f;
-        float pool = Mathf.Min(size.x, size.y);
-        float glow = hoverBlend * presence;
+        // Мягкий двойной удар. Свет нарастает и гаснет без резкого скачка.
+        beatPhase = (beatPhase + dt * 64f / 60f) % 1f;
+        float beat = Heartbeat(beatPhase);
+        shownBeat = Mathf.Lerp(shownBeat, beat, 1f - Mathf.Exp(-dt * 5f));
+        float heartSize = Mathf.Lerp(0.40f, 0.46f, hoverBlend) * presence * (1f + 0.06f * shownBeat);
+        float reach = heartSize * Mathf.Lerp(2.4f, 3.8f, shownBeat) * Mathf.Lerp(1f, 1.2f, hoverBlend);
 
-        float haloSpread = Mathf.Lerp(0.2f, Mathf.Lerp(1.05f, 1.75f, wave), glow);
-        float coreSpread = Mathf.Lerp(0.08f, Mathf.Lerp(0.45f, 0.8f, wave), glow);
-        float haloAlpha = glow * Mathf.Lerp(0.34f, 0.05f, wave);
-        float coreAlpha = glow * Mathf.Lerp(0.58f, 0.16f, wave);
-
-        Paint(halo, Vector2.one * pool * haloSpread, UIStyleKit.GloomAccent, haloAlpha);
-        Paint(highlightSprite, Vector2.one * pool * coreSpread, Color.Lerp(UIStyleKit.GloomAccent, UIStyleKit.Paper, 0.55f), coreAlpha);
+        Paint(halo, Vector2.one * reach, GlowPink, presence * (0.34f + 0.46f * shownBeat));
+        Paint(highlightSprite, Vector2.one * heartSize * Mathf.Lerp(1.35f, 1.9f, shownBeat), GlowPink, presence * (0.42f + 0.38f * shownBeat));
 
         if (heart != null)
         {
-            float heartSize = Mathf.Lerp(0.36f, 0.44f, hoverBlend) * presence;
             float unit = heart.sprite != null ? heart.sprite.bounds.size.x : 1f;
             float s = heartSize / Mathf.Max(0.01f, unit);
             heart.transform.localScale = new Vector3(s, s, 1f);
-            var c = Color.Lerp(UIStyleKit.GloomText, UIStyleKit.Lace, hoverBlend);
+            var c = Color.Lerp(Color.white, new Color(1f, 0.9f, 0.94f, 1f), shownBeat * 0.35f + hoverBlend * 0.2f);
             c.a = presence;
             heart.color = c;
         }
+    }
+
+    /// Тук и тихий второй удар. Каждый холм начинается и кончается с нулевой скоростью.
+    private static float Heartbeat(float cycle)
+        => EasePulse(cycle, 0f, 0.46f) + 0.4f * EasePulse(cycle, 0.5f, 0.32f);
+
+    private static float EasePulse(float cycle, float at, float width)
+    {
+        float d = cycle - at;
+        if (d < 0f) d += 1f;
+        if (d > width) return 0f;
+        return 0.5f - 0.5f * Mathf.Cos(d / width * Mathf.PI * 2f);
     }
 
     private static void Paint(SpriteRenderer renderer, Vector2 scale, Color color, float alpha)
@@ -110,9 +122,10 @@ public class InteractiveObject : MonoBehaviour
         halo.sprite = glow;
         halo.sortingOrder = 5;
 
+        var heartSprite = OptionHeartSprite();
         var heartTransform = transform.Find("Heart");
-        heart = heartTransform != null ? heartTransform.GetComponent<SpriteRenderer>() : CreateLayer("Heart", UIStyleKit.Heart(), 7);
-        heart.sprite = UIStyleKit.Heart();
+        heart = heartTransform != null ? heartTransform.GetComponent<SpriteRenderer>() : CreateLayer("Heart", heartSprite, 7);
+        heart.sprite = heartSprite;
         heart.sortingOrder = 7;
         var hidden = heart.color;
         hidden.a = 0f;
@@ -135,6 +148,13 @@ public class InteractiveObject : MonoBehaviour
         renderer.sprite = sprite;
         renderer.sortingOrder = order;
         return renderer;
+    }
+
+    private static Sprite OptionHeartSprite()
+    {
+        if (optionHeart == null)
+            optionHeart = Resources.Load<Sprite>("AfterGlowUI/OptionHeart");
+        return optionHeart != null ? optionHeart : UIStyleKit.Heart();
     }
 
     private static Sprite glowSprite;
@@ -184,9 +204,34 @@ public class InteractiveObject : MonoBehaviour
             return;
         }
 
+        var held = Inventory.Instance != null ? Inventory.Instance.SelectedId : null;
+        if (!string.IsNullOrEmpty(held))
+        {
+            bool fits = Fits(name, held, out var useNode);
+            Debug.Log(fits
+                ? $"[Inventory] '{held}' подходит к '{name}'."
+                : "[Inventory] Это здесь не поможет.");
+            if (fits) Inventory.Instance.ClearSelection();
+            runner.StartDialogue(useNode);
+            return;
+        }
+
         DropItem();
         Debug.Log($"[InteractiveObject] Клик по '{name}' -> узел '{yarnNode}'");
         runner.StartDialogue(yarnNode);
+    }
+
+    /// Ключ от клубного кабинета подходит только к двери. Остальное здесь не помогает.
+    private static bool Fits(string zone, string itemId, out string yarnNode)
+    {
+        if (zone == "Zone_Door" && itemId == "heart_key")
+        {
+            yarnNode = "UseKeyOnDoor";
+            return true;
+        }
+
+        yarnNode = "ItemNoHelp";
+        return false;
     }
 
     /// По клику на сердечко выпадает следующий ещё не найденный предмет этой зоны.

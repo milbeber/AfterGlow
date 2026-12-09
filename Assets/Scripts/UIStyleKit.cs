@@ -301,12 +301,30 @@ public static class UIStyleKit
         return img;
     }
 
+    static TMP_FontAsset headingFont;
+
+    public static TMP_FontAsset HeadingFont
+    {
+        get
+        {
+            if (headingFont == null)
+                headingFont = Resources.Load<TMP_FontAsset>("Fonts/CormorantGaramond");
+            return headingFont != null ? headingFont : TMP_Settings.defaultFontAsset;
+        }
+    }
+
+    public static TMP_FontAsset PickFont(TMP_FontAsset chosen)
+        => chosen != null ? chosen : HeadingFont;
+
+    public static TMP_FontAsset PickHeading(TMP_FontAsset chosen)
+        => chosen != null ? chosen : HeadingFont;
+
     public static TextMeshProUGUI MakeText(Transform parent, string name, string value, TMP_FontAsset font,
         float size, Color color, TextAlignmentOptions align)
     {
         var rt = Child(parent, name);
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-        if (font != null) t.font = font;
+        t.font = PickFont(font);
         t.text = value;
         t.fontSize = size;
         t.color = color;

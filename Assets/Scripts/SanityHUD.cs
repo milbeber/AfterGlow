@@ -134,8 +134,8 @@ public class SanityHUD : MonoBehaviour
         const float left = 108f, right = 30f;
 
         // заголовок
-        titleText = UIStyleKit.MakeText(root, "Title", title, headingFont, 19f, UIStyleKit.GloomMuted, TextAlignmentOptions.Left);
-        titleText.fontStyle = FontStyles.Bold;
+        titleText = UIStyleKit.MakeText(root, "Title", title, UIStyleKit.PickHeading(headingFont), 23f, UIStyleKit.GloomMuted, TextAlignmentOptions.Left);
+        titleText.fontStyle = FontStyles.Normal;
         titleText.characterSpacing = 8f;
         TopRow(titleText.rectTransform, left, right + 70f, 26f, 28f);
         titleGlitch = titleText.gameObject.AddComponent<GlitchText>();
@@ -147,7 +147,7 @@ public class SanityHUD : MonoBehaviour
         titleGlitch.enabled = false;
 
         // число
-        valueText = UIStyleKit.MakeText(root, "Value", "100", headingFont, 32f, UIStyleKit.GloomText, TextAlignmentOptions.Right);
+        valueText = UIStyleKit.MakeText(root, "Value", "100", headingFont, 38f, UIStyleKit.GloomText, TextAlignmentOptions.Right);
         valueText.fontStyle = FontStyles.Bold;
         TopRow(valueText.rectTransform, root.sizeDelta.x - right - 90f, right, 22f, 36f);
         Glow(valueText, UIStyleKit.BloodBright.WithAlpha(0.5f));
@@ -172,7 +172,7 @@ public class SanityHUD : MonoBehaviour
         UIStyleKit.AddImage(outline, UIStyleKit.Rounded(8, 2, 0f), UIStyleKit.GloomStitch.WithAlpha(0.6f), Image.Type.Sliced);
 
         // статус
-        statusText = UIStyleKit.MakeText(root, "Status", normalStatus, bodyFont, 15f, UIStyleKit.GloomMuted, TextAlignmentOptions.Left);
+        statusText = UIStyleKit.MakeText(root, "Status", normalStatus, bodyFont, 18f, UIStyleKit.GloomMuted, TextAlignmentOptions.Left);
         statusText.characterSpacing = 4f;
         TopRow(statusText.rectTransform, left, right, 88f, 22f);
     }
@@ -325,7 +325,7 @@ public class SanityHUD : MonoBehaviour
     private void SpawnDelta(float delta)
     {
         if (Mathf.Abs(delta) < 0.5f) return;
-        var t = UIStyleKit.MakeText(root, "Delta", delta > 0 ? $"+{delta:0}" : $"-{-delta:0}", headingFont, 24f,
+        var t = UIStyleKit.MakeText(root, "Delta", delta > 0 ? $"+{delta:0}" : $"-{-delta:0}", headingFont, 28f,
             delta > 0 ? UIStyleKit.GloomText : UIStyleKit.BloodBright, TextAlignmentOptions.Right);
         t.fontStyle = FontStyles.Bold;
         var rt = t.rectTransform;

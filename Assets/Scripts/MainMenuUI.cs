@@ -1,7 +1,6 @@
 ﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 using Application = UnityEngine.Application;
 
@@ -23,7 +22,7 @@ public class MainMenuUI : MonoBehaviour
             welcomeText.text = $"Вы вошли как: {username}";
 
             if (newGameButton != null) newGameButton.interactable = true;
-            if (loadGameButton != null) loadGameButton.interactable = true;
+            if (loadGameButton != null) loadGameButton.interactable = SaveSystem.HasSave();
         }
         else
         {
@@ -38,19 +37,19 @@ public class MainMenuUI : MonoBehaviour
     public void OnNewGamePressed()
     {
         Debug.Log("[Главное меню] Запуск новой игры...");
-        if (PlayerStats.Instance != null) PlayerStats.Instance.ResetSanity(); // новая игра — рассудок снова 100
-        GameManager.Instance.SetState(GameState.DIALOGUE);
-        SceneManager.LoadScene("GameplayScene");
+        SaveSystem.StartNewGame();
     }
 
     public void OnLoadGamePressed()
     {
         Debug.Log("[Главное меню] Загрузка последнего сохранения...");
+        SaveSystem.LoadLatest();
     }
 
     public void OnSettingsPressed()
     {
         Debug.Log("[Главное меню] Открытие панели настроек...");
+        SettingsPanel.Open(GetComponentInParent<Canvas>());
     }
 
     public void OnExitPressed()

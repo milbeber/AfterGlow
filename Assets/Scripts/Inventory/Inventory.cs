@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// Инвентарь на ровно 8 ячеек. Живёт между сценами, как рассудок.
-/// Подбор по клику и проверка «Это здесь не поможет» — день 18. Здесь только данные и лимит.
+/// День 18: предмет берётся в руку кликом по ячейке и проверяется на зоне.
 public class Inventory : MonoBehaviour
 {
     public const int Capacity = 8;
@@ -10,6 +10,10 @@ public class Inventory : MonoBehaviour
     public static Inventory Instance { get; private set; }
 
     public event Action OnChanged;
+    public event Action OnSelectionChanged;
+
+    /// Предмет, который игрок выбрал в ячейке, чтобы приложить к месту в комнате.
+    public string SelectedId { get; private set; }
 
     [SerializeField] private ItemCatalog catalog;
 
@@ -61,6 +65,26 @@ public class Inventory : MonoBehaviour
 
         Debug.Log("[Inventory] Нет свободных ячеек. Лимит — " + Capacity + ".");
         return false;
+    }
+
+    /// Повторный выбор того же предмета отпускает его.
+    public void Select(string id)
+    {
+        if (string.IsNullOrEmpty(id) || !Has(id))
+        {
+            ClearSelection();
+            return;
+        }
+
+        SelectedId = SelectedId == id ? null : id;
+        OnSelectionChanged?.Invoke();
+    }
+
+    public void ClearSelection()
+    {
+        if (string.IsNullOrEmpty(SelectedId)) return;
+        SelectedId = null;
+        OnSelectionChanged?.Invoke();
     }
 
     public bool TryAdd(string id)

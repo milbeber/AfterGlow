@@ -6,6 +6,15 @@ title: StartStory
 <<declare $door_inspected = false>>
 <<declare $dark_hall_looked = false>>
 <<declare $wall_touched = false>>
+<<declare $door_unlocked = false>>
+<<declare $has_bunny_box = false>>
+<<declare $has_mourning_bow = false>>
+<<declare $has_heart_key = false>>
+<<declare $has_music_player = false>>
+<<declare $has_id_badge = false>>
+<<declare $has_butterfly_diary = false>>
+<<declare $has_warning_vial = false>>
+<<declare $has_glow_phial = false>>
 
 ГГ: Похоже, система авторизации пройдена успешно...
 ГГ: Но где я нахожусь? Вокруг только сырые бетонные стены и тусклый свет.
@@ -86,9 +95,13 @@ title: Obj_Door
 // День 16: клик по железной двери на фоне локации
 <<set $has_seen_door = true>>
 
-<<if $door_inspected == false>>
+<<if $door_unlocked>>
+    ГГ: Ключ уже повернулся. Дверь всё равно не открывается.
+<<elseif $door_inspected == false>>
     <<set $door_inspected to true>>
     ГГ: Дверь. Тёмное дерево, ручки нет. Сквозь щель тянет холодом.
+<<elseif has_item("heart_key") or $has_heart_key>>
+    ГГ: Дверь заперта. Ключ от клубного кабинета в инвентаре. Надо выбрать его и приложить сюда.
 <<elseif $sanity <= 30>>
     ГГ: На дереве царапины. Их не было. Или я просто не смотрел.
 <<elseif $sanity <= 60>>
@@ -150,4 +163,17 @@ title: ContinueStory
 // Клик по плите на полу возвращает к развилке дня 11.
 ГГ: Хватит стоять на месте. Нужно решить, что делать.
 <<jump corridor_hub>>
+===
+
+title: UseKeyOnDoor
+---
+// День 18: ключ из инвентаря подходит к двери.
+<<set $door_unlocked = true>>
+ГГ: Ключ входит в замок. Щелчок. Дверь дёргается и остаётся закрытой.
+===
+
+title: ItemNoHelp
+---
+// День 18: предмет приложили не туда.
+ГГ: Это здесь не поможет.
 ===

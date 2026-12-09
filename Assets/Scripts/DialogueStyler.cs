@@ -166,14 +166,14 @@ public class DialogueStyler : MonoBehaviour
 
         if (dialogueText != null)
         {
-            if (bodyFont != null) dialogueText.font = bodyFont;
+            dialogueText.font = UIStyleKit.PickFont(bodyFont);
             var rt = dialogueText.rectTransform;
             rt.SetParent(box, false);
             rt.SetAsLastSibling();
             UIStyleKit.Stretch(rt);
             rt.offsetMin = new Vector2(110f, 50f);
             rt.offsetMax = new Vector2(-150f, -58f);
-            dialogueText.fontSize = 31;
+            dialogueText.fontSize = 36;
             dialogueText.color = UIStyleKit.GloomText;
             dialogueText.alignment = TextAlignmentOptions.TopLeft;
             dialogueText.textWrappingMode = TextWrappingModes.Normal;
@@ -223,11 +223,6 @@ public class DialogueStyler : MonoBehaviour
         boxGroup = box.gameObject.AddComponent<CanvasGroup>();
         boxGroup.blocksRaycasts = false;
 
-        // мягкая тень, чтобы рамка «отрывалась» от фона
-        var shadow = UIStyleKit.Child(box, "Shadow", 0);
-        UIStyleKit.Stretch(shadow, -30f);
-        UIStyleKit.AddImage(shadow, UIStyleKit.SoftCircle(), Color.black.WithAlpha(0.55f));
-
         var frameRt = UIStyleKit.Child(box, "Frame");
         UIStyleKit.Stretch(frameRt);
         var frame = UIStyleKit.AddImage(frameRt, artFrame, Color.white, Image.Type.Sliced);
@@ -235,14 +230,14 @@ public class DialogueStyler : MonoBehaviour
 
         if (dialogueText != null)
         {
-            if (bodyFont != null) dialogueText.font = bodyFont;
+            dialogueText.font = UIStyleKit.PickFont(bodyFont);
             var rt = dialogueText.rectTransform;
             rt.SetParent(box, false);
             rt.SetAsLastSibling();
             UIStyleKit.Stretch(rt);
             rt.offsetMin = new Vector2(ArtTextLeft, ArtTextBottom);
             rt.offsetMax = new Vector2(-ArtTextRight, -ArtTextTop);
-            dialogueText.fontSize = 31;
+            dialogueText.fontSize = 36;
             dialogueText.color = UIStyleKit.GloomText;
             dialogueText.alignment = TextAlignmentOptions.TopLeft;
             dialogueText.textWrappingMode = TextWrappingModes.Normal;
@@ -278,11 +273,11 @@ public class DialogueStyler : MonoBehaviour
         UIStyleKit.Place(nameTag, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f),
             new Vector2(ArtNameCenter.x, -ArtNameCenter.y), new Vector2(ArtNameWidth, 52f));
 
-        if (headingFont != null) nameText.font = headingFont;
+        nameText.font = UIStyleKit.PickHeading(headingFont);
         var rt = nameText.rectTransform;
         rt.SetParent(nameTag, false);
         UIStyleKit.Stretch(rt);
-        nameText.fontSize = 26;
+        nameText.fontSize = 32;
         nameText.fontStyle = FontStyles.Bold;
         nameText.characterSpacing = 3f;
         nameText.color = UIStyleKit.Hex("FFE3F1");
@@ -320,11 +315,11 @@ public class DialogueStyler : MonoBehaviour
         UIStyleKit.Stretch(st, 4f);
         UIStyleKit.AddImage(st, UIStyleKit.Rounded(8, 2, 0f), UIStyleKit.GloomStitch.WithAlpha(0.7f), Image.Type.Sliced);
 
-        if (headingFont != null) nameText.font = headingFont;
+        nameText.font = UIStyleKit.PickHeading(headingFont);
         var rt = nameText.rectTransform;
         rt.SetParent(nameTag, false);
         UIStyleKit.Stretch(rt);
-        nameText.fontSize = 27;
+        nameText.fontSize = 32;
         nameText.fontStyle = FontStyles.Bold;
         nameText.characterSpacing = 3f;
         nameText.color = UIStyleKit.GloomText;
@@ -365,7 +360,7 @@ public class DialogueStyler : MonoBehaviour
             else if (hasName && nameText.text != lastName)
             {
                 lastName = nameText.text;
-                UIStyleKit.FitWidth(nameText, ArtNameWidth, 26f, 16f); // длинное имя ужимается под табличку
+                UIStyleKit.FitWidth(nameText, ArtNameWidth, 32f, 18f); // длинное имя ужимается под табличку
             }
         }
 
@@ -538,9 +533,9 @@ public class DialogueStyler : MonoBehaviour
         var last = FindText(rt, "Last Line");
         if (last != null)
         {
-            if (bodyFont != null) last.font = bodyFont;
+            last.font = UIStyleKit.PickFont(bodyFont);
             last.enableAutoSizing = false;
-            last.fontSize = 30;
+            last.fontSize = 34;
             last.fontStyle = FontStyles.Italic;
             last.color = UIStyleKit.GloomMuted;
             last.alignment = TextAlignmentOptions.Left;
@@ -594,9 +589,9 @@ public class DialogueStyler : MonoBehaviour
         labelRt.offsetMin = new Vector2(OptionPadX, OptionPadY);
         labelRt.offsetMax = new Vector2(-OptionPadX, -OptionPadY);
         var label = labelRt.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = bodyFont != null ? bodyFont : (oldText != null ? oldText.font : TMP_Settings.defaultFontAsset);
+        label.font = UIStyleKit.PickFont(bodyFont);
         label.text = oldText != null ? oldText.text : "";
-        label.fontSize = 27;
+        label.fontSize = 32;
         label.alignment = TextAlignmentOptions.MidlineLeft;
         label.textWrappingMode = TextWrappingModes.Normal;
         label.overflowMode = TextOverflowModes.Overflow;
@@ -712,9 +707,9 @@ public class DialogueStyler : MonoBehaviour
         {
             var container = last.transform.parent != null && last.transform.parent != rt ? last.transform.parent.gameObject : last.gameObject;
             if (!showLastLine) { container.SetActive(false); SetPresenterLastLine(false); return; }
-            if (bodyFont != null) last.font = bodyFont;
+            last.font = UIStyleKit.PickFont(bodyFont);
             last.enableAutoSizing = false;
-            last.fontSize = 25;
+            last.fontSize = 30;
             last.fontStyle = FontStyles.Italic;
             last.color = UIStyleKit.Hex("E7B7C9");
             last.alignment = TextAlignmentOptions.Center;
@@ -841,9 +836,9 @@ public class DialogueStyler : MonoBehaviour
         labelRt.offsetMin = new Vector2(ArtLabelLeft, ArtLabelY);
         labelRt.offsetMax = new Vector2(-ArtLabelRight, -ArtLabelY);
         var label = labelRt.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = bodyFont != null ? bodyFont : (oldText != null ? oldText.font : TMP_Settings.defaultFontAsset);
+        label.font = UIStyleKit.PickFont(bodyFont);
         label.text = oldText != null ? oldText.text : "";
-        label.fontSize = 28;
+        label.fontSize = 34;
         label.alignment = TextAlignmentOptions.MidlineLeft;
         label.textWrappingMode = TextWrappingModes.Normal;
         label.overflowMode = TextOverflowModes.Overflow;

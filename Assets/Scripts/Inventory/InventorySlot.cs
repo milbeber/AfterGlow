@@ -3,11 +3,12 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// Одна ячейка: ловит наведение и показывает иконку предмета.
-public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     public int Index;
     public Image Icon;
     public System.Action<int, bool> Hovered;
+    public System.Action<int> Clicked;
 
     private static readonly Color FoundPink = new Color(1f, 0.45f, 0.74f, 1f);
     private static readonly Color GlowPink = new Color(1f, 0.55f, 0.8f, 1f);
@@ -16,6 +17,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private float flash;
     private float hoverBlend;
     private bool pointerOver;
+    private bool selected;
 
     public void FitIcon(float fraction)
     {
@@ -50,7 +52,7 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             Icon.color = Color.Lerp(Color.white, FoundPink, flash);
         }
 
-        bool lift = pointerOver && current != null;
+        bool lift = (pointerOver || selected) && current != null;
         hoverBlend = Mathf.MoveTowards(hoverBlend, lift ? 1f : 0f, dt * 8f);
         float scale = Mathf.Lerp(1f, 1.08f, hoverBlend);
         if (Icon != null) Icon.rectTransform.localScale = Vector3.one * scale;
@@ -74,6 +76,10 @@ public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         pointerOver = false;
         Hovered?.Invoke(Index, false);
     }
+
+    public void OnPointerClick(PointerEventData eventData) => Clicked?.Invoke(Index);
+
+    public void SetSelected(bool value) => selected = value && current != null;
 
     private void EnsureGlow(float size)
     {

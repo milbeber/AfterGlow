@@ -36,9 +36,8 @@ public class BacklogStyler : MonoBehaviour
     {
         var scroll = GetComponent<ScrollRect>();
         var text = scroll.content != null ? scroll.content.GetComponentInChildren<TextMeshProUGUI>(true) : null;
-        TMP_FontAsset baseFont = text != null ? text.font : TMP_Settings.defaultFontAsset;
-        TMP_FontAsset hFont = headingFont != null ? headingFont : baseFont;
-        TMP_FontAsset bFont = bodyFont != null ? bodyFont : baseFont;
+        TMP_FontAsset hFont = UIStyleKit.PickHeading(headingFont);
+        TMP_FontAsset bFont = UIStyleKit.PickFont(bodyFont);
 
         // 1. Затемнение всего экрана (оно же ловит колесо мыши)
         var dim = GetComponent<Image>();
@@ -99,7 +98,7 @@ public class BacklogStyler : MonoBehaviour
             if (extra != null) extra.enabled = false;
 
             text.font = bFont;
-            text.fontSize = 29;
+            text.fontSize = 34;
             text.color = UIStyleKit.GloomText;
             text.alignment = TextAlignmentOptions.TopLeft;
             text.textWrappingMode = TextWrappingModes.Normal;
@@ -146,16 +145,16 @@ public class BacklogStyler : MonoBehaviour
         float top = cardSize.y / 2f;
 
         // 3. Заголовок, орнамент, подсказка
-        var head = UIStyleKit.MakeText(card, "Title", title, hFont, 40, UIStyleKit.GloomText, TextAlignmentOptions.Center);
+        var head = UIStyleKit.MakeText(card, "Title", title, hFont, 46, UIStyleKit.GloomText, TextAlignmentOptions.Center);
         UIStyleKit.Place(head.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, top - 92f), new Vector2(cardSize.x - 200f, 56f));
-        head.fontStyle = FontStyles.Bold;
+        head.fontStyle = FontStyles.Normal;
         head.characterSpacing = 3f;
-        UIStyleKit.FitWidth(head, cardSize.x - 260f, 40f, 20f);
+        UIStyleKit.FitWidth(head, cardSize.x - 260f, 46f, 24f);
 
         UIStyleKit.Divider(card, new Vector2(0f, top - 136f), cardSize.x - 240f, UIStyleKit.GloomStitch, UIStyleKit.GloomPaper);
 
-        var hintText = UIStyleKit.MakeText(card, "Hint", hint, bFont, 20, UIStyleKit.GloomMuted, TextAlignmentOptions.Center);
+        var hintText = UIStyleKit.MakeText(card, "Hint", hint, bFont, 24, UIStyleKit.GloomMuted, TextAlignmentOptions.Center);
         UIStyleKit.Place(hintText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, -top + 72f), new Vector2(cardSize.x - 200f, 30f));
         hintText.fontStyle = FontStyles.Italic;
@@ -212,7 +211,7 @@ public class BacklogStyler : MonoBehaviour
         sbSize = ArtScrollbar.size;
 
         // подсказка — под рамкой
-        var hintText = UIStyleKit.MakeText(card, "Hint", hint, bFont, 20, UIStyleKit.GloomMuted, TextAlignmentOptions.Center);
+        var hintText = UIStyleKit.MakeText(card, "Hint", hint, bFont, 24, UIStyleKit.GloomMuted, TextAlignmentOptions.Center);
         UIStyleKit.Place(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(size.x - 200f, 30f));
         hintText.fontStyle = FontStyles.Italic;
 

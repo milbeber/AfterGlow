@@ -32,7 +32,7 @@ public class MainMenuStyler : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float profileHoverAlpha = 0.9f;
     [Tooltip("Насколько заметен прямоугольник под текстом")]
     [SerializeField, Range(0f, 1f)] private float profilePlateAlpha = 0.35f;
-    [SerializeField] private float profileFontSize = 18f;
+    [SerializeField] private float profileFontSize = 22f;
 
     private static readonly string[] CuteButtons = { "Button_NewGame", "Button_LoadGame", "Button_Settings" };
 
@@ -92,13 +92,13 @@ public class MainMenuStyler : MonoBehaviour
         var t = Find<TextMeshProUGUI>("Text_GameTitle");
         if (t == null) return;
 
-        if (headingFont != null) t.font = headingFont;
+        t.font = UIStyleKit.PickHeading(headingFont);
         UIStyleKit.Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(x, top - 130f), new Vector2(cardSize.x - 120f, 110f));
         t.text = title;
         t.fontSize = 88;
-        t.fontStyle = FontStyles.Bold;
-        t.characterSpacing = 10f;
+        t.fontStyle = FontStyles.Normal;
+        t.characterSpacing = 6f;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.enableVertexGradient = false;
@@ -111,12 +111,12 @@ public class MainMenuStyler : MonoBehaviour
         glitch.maxInterval = 16f;
         glitch.strength = 7f;
 
-        var sub = UIStyleKit.MakeText(window, "Text_Subtitle", subtitle, bodyFont ? bodyFont : t.font,
-            26, UIStyleKit.RoseDeep.WithAlpha(0.85f), TextAlignmentOptions.Center);
+        var sub = UIStyleKit.MakeText(window, "Text_Subtitle", subtitle, UIStyleKit.PickFont(bodyFont),
+            32, UIStyleKit.RoseDeep.WithAlpha(0.85f), TextAlignmentOptions.Center);
         UIStyleKit.Place(sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(x, top - 196f), new Vector2(cardSize.x - 120f, 40f));
         sub.fontStyle = FontStyles.Italic;
-        UIStyleKit.FitWidth(sub, cardSize.x - 160f, 26f);
+        UIStyleKit.FitWidth(sub, cardSize.x - 160f, 32f);
     }
 
     // ---------------- Милые кнопки ----------------
@@ -156,9 +156,9 @@ public class MainMenuStyler : MonoBehaviour
         var label = btn.GetComponentInChildren<TextMeshProUGUI>(true);
         if (label != null)
         {
-            if (bodyFont != null) label.font = bodyFont;
+            label.font = UIStyleKit.PickFont(bodyFont);
             label.text = label.text.Trim();
-            label.fontSize = 30;
+            label.fontSize = 36;
             label.fontStyle = FontStyles.Normal;
             label.color = Color.white;
             label.alignment = TextAlignmentOptions.Center;
@@ -166,7 +166,7 @@ public class MainMenuStyler : MonoBehaviour
             label.raycastTarget = false;
             UIStyleKit.Stretch(label.rectTransform);
             label.transform.SetAsLastSibling();
-            UIStyleKit.FitWidth(label, 470f - 80f, 30f);
+            UIStyleKit.FitWidth(label, 470f - 80f, 36f);
 
             // мягкая розовая тень, чтобы белый текст читался на розовом
             var mat = label.fontMaterial;
@@ -231,10 +231,9 @@ public class MainMenuStyler : MonoBehaviour
         var label = btn.GetComponentInChildren<TextMeshProUGUI>(true);
         if (label != null)
         {
-            if (font == null) font = label.font;
-            label.font = font;
+            label.font = UIStyleKit.PickFont(headingFont);
             label.text = exitLabel;
-            label.fontSize = 40;
+            label.fontSize = 46;
             label.fontStyle = FontStyles.Bold;
             label.characterSpacing = 4f;
             label.color = Color.white;
@@ -244,15 +243,15 @@ public class MainMenuStyler : MonoBehaviour
             UIStyleKit.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -12f), new Vector2(440f, 56f));
             label.transform.SetAsLastSibling();
-            UIStyleKit.FitWidth(label, 400f, 40f);
+            UIStyleKit.FitWidth(label, 400f, 46f);
         }
 
-        var caption = UIStyleKit.MakeText(rt, "Caption", exitCaption, font, 16, UIStyleKit.BloodBright, TextAlignmentOptions.Center);
+        var caption = UIStyleKit.MakeText(rt, "Caption", exitCaption, font, 20, UIStyleKit.BloodBright, TextAlignmentOptions.Center);
         UIStyleKit.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, 26f), new Vector2(440f, 22f));
         caption.fontStyle = FontStyles.Bold;
         caption.characterSpacing = 6f;
-        UIStyleKit.FitWidth(caption, 400f, 16f, 10f);
+        UIStyleKit.FitWidth(caption, 400f, 20f, 12f);
 
         GlitchText glitch = null;
         if (label != null)
@@ -294,7 +293,7 @@ public class MainMenuStyler : MonoBehaviour
         var plate = UIStyleKit.AddImage(profileTag, UIStyleKit.Rounded(8), UIStyleKit.GloomPaper.WithAlpha(profilePlateAlpha), Image.Type.Sliced);
         plate.raycastTarget = false;
 
-        if (bodyFont != null) welcome.font = bodyFont;
+        welcome.font = UIStyleKit.PickFont(bodyFont);
         welcome.rectTransform.SetParent(profileTag, false);
         UIStyleKit.Stretch(welcome.rectTransform);
         welcome.fontSize = profileFontSize;

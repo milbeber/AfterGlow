@@ -82,7 +82,10 @@ public class InventoryPanel : MonoBehaviour
         toggleAction?.Disable();
         closeAction?.Disable();
         if (Inventory.Instance != null)
+        {
             Inventory.Instance.OnChanged -= Refresh;
+            Inventory.Instance.OnSelectionChanged -= RefreshSelection;
+        }
         if (IsOpen) HideImmediate();
     }
 
@@ -158,7 +161,7 @@ public class InventoryPanel : MonoBehaviour
 
         var dimmer = UIStyleKit.Child(root, "Dimmer");
         UIStyleKit.Stretch(dimmer);
-        var dimmerImage = UIStyleKit.AddImage(dimmer, UIStyleKit.Rounded(8), new Color(0f, 0f, 0f, 0f), Image.Type.Sliced);
+        var dimmerImage = UIStyleKit.AddImage(dimmer, UIStyleKit.Rounded(8), new Color(0f, 0f, 0f, 0.4f), Image.Type.Sliced);
         dimmerImage.raycastTarget = true;
         dimmerButton = dimmer.gameObject.AddComponent<Button>();
         dimmerButton.targetGraphic = dimmerImage;
@@ -196,12 +199,8 @@ public class InventoryPanel : MonoBehaviour
 
         var titleRt = UIStyleKit.Child(frame, "Title");
         UIStyleKit.Place(titleRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ToLocal(TitleCenter, native) * FrameScale, new Vector2(460f, 48f) * FrameScale);
-        caption = UIStyleKit.MakeText(titleRt, "Caption", "Инвентарь", null, 26f, UIStyleKit.Hex("FFE3F1"), TextAlignmentOptions.Center);
+        caption = UIStyleKit.MakeText(titleRt, "Caption", "Инвентарь", null, 48f, UIStyleKit.Hex("FFE3F1"), TextAlignmentOptions.Center);
         UIStyleKit.Stretch(caption.rectTransform);
-        caption.textWrappingMode = TextWrappingModes.NoWrap;
-        caption.enableAutoSizing = true;
-        caption.fontSizeMin = 14f;
-        caption.fontSizeMax = 26f;
 
         slots = new InventorySlot[ItemCatalog.SlotCount];
         var hit = new Vector2(HitSize, HitSize) * FrameScale;
@@ -247,6 +246,7 @@ public class InventoryPanel : MonoBehaviour
             }
             slot.FitIcon(0.74f);
             slot.Hovered = OnHover;
+            slot.Clicked = OnSlotClick;
         }
     }
 
@@ -257,14 +257,17 @@ public class InventoryPanel : MonoBehaviour
         if (dimmer != null)
         {
             var color = dimmer.color;
-            color.a = 0f;
+            color.r = 0f;
+            color.g = 0f;
+            color.b = 0f;
+            color.a = 0.4f;
             dimmer.color = color;
         }
 
         if (caption != null)
         {
             caption.text = "Инвентарь";
-            caption.raycastTarget = false;
+            StylePlateText(caption, 48f, 4f, FontStyles.Normal, UIStyleKit.HeadingFont);
         }
 
         var frame = transform.Find("Frame") as RectTransform;
@@ -278,18 +281,19 @@ public class InventoryPanel : MonoBehaviour
             nameRt.anchorMin = nameRt.anchorMax = new Vector2(0.5f, 0f);
             nameRt.pivot = new Vector2(0.5f, 0.5f);
             nameRt.anchoredPosition = new Vector2(0f, 148f);
-            nameRt.sizeDelta = new Vector2(520f, 36f);
+            nameRt.sizeDelta = new Vector2(620f, 52f);
 
-            itemName = UIStyleKit.MakeText(nameRt, "Label", "", null, 22f, Color.white, TextAlignmentOptions.Center);
+            itemName = UIStyleKit.MakeText(nameRt, "Label", "", null, 36f, UIStyleKit.Hex("FFE3F1"), TextAlignmentOptions.Center);
             UIStyleKit.Stretch(itemName.rectTransform);
-            itemName.fontSize = 22f;
-            itemName.raycastTarget = false;
-            ApplyNameGlow(itemName);
         }
         else if (itemName == null)
         {
             itemName = nameRt.GetComponentInChildren<TextMeshProUGUI>(true);
+            nameRt.sizeDelta = new Vector2(Mathf.Max(nameRt.sizeDelta.x, 620f), 52f);
         }
+
+        if (itemName != null)
+            StylePlateText(itemName, 36f, 1f, FontStyles.Normal);
 
         itemNameGroup = nameRt.GetComponent<CanvasGroup>();
         if (itemNameGroup == null) itemNameGroup = nameRt.gameObject.AddComponent<CanvasGroup>();
@@ -345,6 +349,21 @@ public class InventoryPanel : MonoBehaviour
         if (plateRt != null) plateRt.SetSiblingIndex(order);
     }
 
+    private static void StylePlateText(TextMeshProUGUI text, float size, float spacing, FontStyles style, TMP_FontAsset font = null)
+    {
+        text.font = font != null ? font : UIStyleKit.PickFont(null);
+        text.fontSize = size;
+        text.enableAutoSizing = false;
+        text.fontStyle = style;
+        text.characterSpacing = spacing;
+        text.color = UIStyleKit.Hex("FFE3F1");
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.raycastTarget = false;
+        ApplyNameGlow(text);
+    }
+
     private static void ApplyNameGlow(TextMeshProUGUI text)
     {
         if (text.fontSharedMaterial == null) return;
@@ -373,6 +392,8 @@ public class InventoryPanel : MonoBehaviour
         if (Inventory.Instance == null) return;
         Inventory.Instance.OnChanged -= Refresh;
         Inventory.Instance.OnChanged += Refresh;
+        Inventory.Instance.OnSelectionChanged -= RefreshSelection;
+        Inventory.Instance.OnSelectionChanged += RefreshSelection;
     }
 
     private readonly bool[] wasFilled = new bool[ItemCatalog.SlotCount];
@@ -391,7 +412,29 @@ public class InventoryPanel : MonoBehaviour
                 slots[i].FlashFound();
             if (i < wasFilled.Length) wasFilled[i] = filled;
         }
+        RefreshSelection();
         RefreshCaption();
+    }
+
+    private void OnSlotClick(int index)
+    {
+        var inv = Inventory.Instance;
+        if (inv == null) return;
+        var item = inv.Get(index);
+        if (item == null) inv.ClearSelection();
+        else inv.Select(item.id);
+    }
+
+    private void RefreshSelection()
+    {
+        if (slots == null) return;
+        string selected = Inventory.Instance != null ? Inventory.Instance.SelectedId : null;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == null) continue;
+            var item = Inventory.Instance != null ? Inventory.Instance.Get(i) : null;
+            slots[i].SetSelected(item != null && item.id == selected);
+        }
     }
 
     private void OnHover(int index, bool enter)
