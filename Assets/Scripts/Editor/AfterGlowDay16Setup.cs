@@ -95,13 +95,16 @@ public static class AfterGlowDay16Setup
     private static Zone[] Zones()
     {
         // Доли кадра fon.jpg: x,y — левый нижний угол, width/height — размер.
+        // Сердечко стоит в центре прямоугольника. Нижние 28% кадра заняты рамкой диалога.
+        // Картина (0.125, 0.75), дверь (0.335, 0.58), окно (0.640, 0.64),
+        // люстра (0.525, 0.93), чашка на столе (0.598, 0.330).
         return new[]
         {
-            new Zone { Name = "Zone_Door", Node = "Obj_Door", Normalized = new Rect(0.305f, 0.40f, 0.10f, 0.38f), Tint = new Color(0.75f, 0.28f, 0.32f) },
-            new Zone { Name = "Zone_DarkHall", Node = "Obj_DarkHall", Normalized = new Rect(0.56f, 0.42f, 0.18f, 0.38f), Tint = new Color(0.85f, 0.35f, 0.5f) },
-            new Zone { Name = "Zone_Lamp", Node = "Obj_Lamp", Normalized = new Rect(0.48f, 0.92f, 0.12f, 0.075f), Tint = new Color(0.9f, 0.75f, 0.4f) },
-            new Zone { Name = "Zone_Wall", Node = "Obj_Wall", Normalized = new Rect(0.045f, 0.56f, 0.15f, 0.22f), Tint = new Color(0.7f, 0.7f, 0.75f) },
-            new Zone { Name = "Zone_Continue", Node = "ContinueStory", Normalized = new Rect(0.675f, 0.345f, 0.10f, 0.13f), Tint = new Color(0.85f, 0.82f, 0.7f) },
+            new Zone { Name = "Zone_Door", Node = "Obj_Door", Normalized = new Rect(0.300f, 0.50f, 0.07f, 0.16f), Tint = new Color(0.75f, 0.28f, 0.32f) },
+            new Zone { Name = "Zone_DarkHall", Node = "Obj_DarkHall", Normalized = new Rect(0.590f, 0.56f, 0.10f, 0.16f), Tint = new Color(0.85f, 0.35f, 0.5f) },
+            new Zone { Name = "Zone_Lamp", Node = "Obj_Lamp", Normalized = new Rect(0.475f, 0.895f, 0.10f, 0.07f), Tint = new Color(0.9f, 0.75f, 0.4f) },
+            new Zone { Name = "Zone_Wall", Node = "Obj_Wall", Normalized = new Rect(0.085f, 0.69f, 0.08f, 0.12f), Tint = new Color(0.7f, 0.7f, 0.75f) },
+            new Zone { Name = "Zone_Continue", Node = "ContinueStory", Normalized = new Rect(0.568f, 0.305f, 0.06f, 0.05f), Tint = new Color(0.85f, 0.82f, 0.7f) },
         };
     }
 

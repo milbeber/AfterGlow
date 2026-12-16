@@ -34,6 +34,7 @@ public class InteractiveObject : MonoBehaviour
     private float presence;
     private float beatPhase;
     private float shownBeat;
+    private string dropping;
 
     public string YarnNode => yarnNode;
 
@@ -63,11 +64,13 @@ public class InteractiveObject : MonoBehaviour
         beatPhase = (beatPhase + dt * 64f / 60f) % 1f;
         float beat = Heartbeat(beatPhase);
         shownBeat = Mathf.Lerp(shownBeat, beat, 1f - Mathf.Exp(-dt * 5f));
+        // С предметом сердечко яркое, после того как вещь забрали — тусклое.
+        float life = HoldsItem() ? 1f : 0.38f;
         float heartSize = Mathf.Lerp(0.40f, 0.46f, hoverBlend) * presence * (1f + 0.06f * shownBeat);
         float reach = heartSize * Mathf.Lerp(2.4f, 3.8f, shownBeat) * Mathf.Lerp(1f, 1.2f, hoverBlend);
 
-        Paint(halo, Vector2.one * reach, GlowPink, presence * (0.34f + 0.46f * shownBeat));
-        Paint(highlightSprite, Vector2.one * heartSize * Mathf.Lerp(1.35f, 1.9f, shownBeat), GlowPink, presence * (0.42f + 0.38f * shownBeat));
+        Paint(halo, Vector2.one * reach, GlowPink, presence * life * (0.34f + 0.46f * shownBeat));
+        Paint(highlightSprite, Vector2.one * heartSize * Mathf.Lerp(1.35f, 1.9f, shownBeat), GlowPink, presence * life * (0.42f + 0.38f * shownBeat));
 
         if (heart != null)
         {
@@ -75,7 +78,7 @@ public class InteractiveObject : MonoBehaviour
             float s = heartSize / Mathf.Max(0.01f, unit);
             heart.transform.localScale = new Vector3(s, s, 1f);
             var c = Color.Lerp(Color.white, new Color(1f, 0.9f, 0.94f, 1f), shownBeat * 0.35f + hoverBlend * 0.2f);
-            c.a = presence;
+            c.a = presence * life;
             heart.color = c;
         }
     }
@@ -221,6 +224,14 @@ public class InteractiveObject : MonoBehaviour
         runner.StartDialogue(yarnNode);
     }
 
+    /// В сердечке ещё есть вещь: она выпадает, и только потом попадает в инвентарь.
+    private bool HoldsItem()
+    {
+        if (Inventory.Instance == null) return true;
+        if (!string.IsNullOrEmpty(dropping)) return true;
+        return !string.IsNullOrEmpty(NextItemId());
+    }
+
     /// Ключ от клубного кабинета подходит только к двери. Остальное здесь не помогает.
     private static bool Fits(string zone, string itemId, out string yarnNode)
     {
@@ -234,15 +245,20 @@ public class InteractiveObject : MonoBehaviour
         return false;
     }
 
-    /// По клику на сердечко выпадает следующий ещё не найденный предмет этой зоны.
+    /// По клику на сердечко вещь вылетает из него и после падения оказывается в инвентаре.
     private void DropItem()
     {
+        if (!string.IsNullOrEmpty(dropping)) return;
         string id = NextItemId();
-        if (string.IsNullOrEmpty(id)) return;
-        if (Inventory.Instance == null || !Inventory.Instance.TryAdd(id)) return;
+        if (string.IsNullOrEmpty(id) || Inventory.Instance == null) return;
 
+        dropping = id;
         var origin = heart != null ? heart.transform.position : transform.position;
-        ItemDrop.Play(origin, id);
+        ItemDrop.Play(origin, id, () =>
+        {
+            if (Inventory.Instance != null) Inventory.Instance.TryAdd(id);
+            if (dropping == id) dropping = null;
+        });
     }
 
     private string NextItemId()
@@ -261,7 +277,10 @@ public class InteractiveObject : MonoBehaviour
         var inv = Inventory.Instance;
         if (inv == null) return null;
         foreach (var id in ids)
+        {
+            if (id == dropping) continue;
             if (!inv.Has(id)) return id;
+        }
         return null;
     }
 

@@ -1,21 +1,30 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// Короткий вылет иконки из сердечка. В комнате сама иконка не висит.
+/// Когда иконка уже выпала, вызывается onLanded — туда кладут предмет в инвентарь.
 public class ItemDrop : MonoBehaviour
 {
     private static readonly Color Pink = new Color(1f, 0.42f, 0.72f, 1f);
+    private const float LandAt = 0.5f;
 
     private Image icon;
     private RectTransform rect;
     private Vector2 start;
     private float t;
+    private bool landed;
+    private Action onLanded;
 
-    public static void Play(Vector3 world, string itemId)
+    public static void Play(Vector3 world, string itemId, Action onLanded)
     {
-        var sprite = Resources.Load<Sprite>("AfterGlowUI/Items/" + itemId);
+        var sprite = Icon(itemId);
         var canvas = FindRoomCanvas();
-        if (sprite == null || canvas == null) return;
+        if (sprite == null || canvas == null)
+        {
+            onLanded?.Invoke();
+            return;
+        }
 
         var go = new GameObject("ItemDrop", typeof(RectTransform));
         var rt = (RectTransform)go.transform;
@@ -45,13 +54,39 @@ public class ItemDrop : MonoBehaviour
         drop.icon = img;
         drop.rect = rt;
         drop.start = rt.anchoredPosition;
+        drop.onLanded = onLanded;
+    }
+
+    /// Та же картинка, что в ячейке инвентаря. Если в каталоге её нет — берём самый крупный спрайт файла.
+    private static Sprite Icon(string itemId)
+    {
+        var catalog = Inventory.Instance != null ? Inventory.Instance.Catalog : null;
+        var item = catalog != null ? catalog.Find(itemId) : null;
+        if (item != null && item.icon != null) return item.icon;
+
+        var all = Resources.LoadAll<Sprite>("AfterGlowUI/Items/" + itemId);
+        Sprite best = null;
+        float area = -1f;
+        if (all != null)
+        {
+            foreach (var sprite in all)
+            {
+                if (sprite == null) continue;
+                float a = sprite.rect.width * sprite.rect.height;
+                if (a <= area) continue;
+                area = a;
+                best = sprite;
+            }
+        }
+
+        return best != null ? best : Resources.Load<Sprite>("AfterGlowUI/Items/" + itemId);
     }
 
     private void Update()
     {
         t += Time.unscaledDeltaTime;
 
-        float fall = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.5f));
+        float fall = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / LandAt));
         rect.anchoredPosition = start + new Vector2(0f, Mathf.Lerp(16f, -78f, fall));
 
         float s = Mathf.Lerp(0.2f, 1.15f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.26f)));
@@ -62,7 +97,22 @@ public class ItemDrop : MonoBehaviour
         c.a = t < 0.42f ? 1f : Mathf.Clamp01(1f - (t - 0.42f) / 0.28f);
         icon.color = c;
 
+        if (!landed && t >= LandAt) Grant();
         if (t >= 0.72f) Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (!landed) Grant();
+    }
+
+    private void Grant()
+    {
+        if (landed) return;
+        landed = true;
+        var done = onLanded;
+        onLanded = null;
+        done?.Invoke();
     }
 
     private static Canvas FindRoomCanvas()

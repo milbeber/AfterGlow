@@ -718,10 +718,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundAnchor
   normalized:
     serializedVersion: 2
-    x: 0.045
-    y: 0.56
-    width: 0.15
-    height: 0.22
+    x: 0.085
+    y: 0.69
+    width: 0.08
+    height: 0.12
 --- !u!1 &405260822
 GameObject:
   m_ObjectHideFlags: 0
@@ -1282,10 +1282,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundAnchor
   normalized:
     serializedVersion: 2
-    x: 0.48
-    y: 0.92
-    width: 0.12
-    height: 0.075
+    x: 0.475
+    y: 0.895
+    width: 0.1
+    height: 0.07
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1788,10 +1788,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundAnchor
   normalized:
     serializedVersion: 2
-    x: 0.56
-    y: 0.42
-    width: 0.18
-    height: 0.38
+    x: 0.59
+    y: 0.56
+    width: 0.1
+    height: 0.16
 --- !u!213 &926652475
 Sprite:
   m_ObjectHideFlags: 0
@@ -2575,10 +2575,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundAnchor
   normalized:
     serializedVersion: 2
-    x: 0.675
-    y: 0.345
-    width: 0.1
-    height: 0.13
+    x: 0.568
+    y: 0.305
+    width: 0.06
+    height: 0.05
 --- !u!1 &1281180914
 GameObject:
   m_ObjectHideFlags: 0
@@ -3735,10 +3735,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundAnchor
   normalized:
     serializedVersion: 2
-    x: 0.305
-    y: 0.4
-    width: 0.1
-    height: 0.38
+    x: 0.3
+    y: 0.5
+    width: 0.07
+    height: 0.16
 --- !u!1 &1909294407
 GameObject:
   m_ObjectHideFlags: 0
